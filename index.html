@@ -22,28 +22,34 @@
   .modes button.active,.smallbtn.active{background:#fff;color:#111;border-color:#fff;font-weight:700}
   .camBtns{position:fixed;right:24px;top:96px;z-index:6;display:flex;flex-direction:column;gap:8px}
   /* ---------- dashboard ---------- */
-  #dash{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:7;width:min(1060px,calc(100vw - 20px));background:linear-gradient(180deg,rgba(22,22,25,.92),rgba(5,5,7,.94));border:1px solid rgba(255,255,255,.18);border-radius:26px;box-shadow:0 24px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12);padding:12px 18px 14px;backdrop-filter:blur(14px)}
-  #leds{display:flex;justify-content:center;gap:9px;margin:0 auto 4px}
-  #leds i{width:15px;height:15px;border-radius:50%;background:#26272b;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+  #dash{position:fixed;right:14px;bottom:76px;z-index:7;width:min(300px,62vw);background:linear-gradient(180deg,rgba(22,22,25,.9),rgba(5,5,7,.93));border:1px solid rgba(255,255,255,.18);border-radius:22px;box-shadow:0 20px 55px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12);padding:9px 12px 11px;backdrop-filter:blur(14px);transition:transform .35s ease,opacity .35s ease}
+  #dash.hidden{transform:translateY(calc(100% + 90px));opacity:0;pointer-events:none}
+  #dashToggle{position:fixed;right:14px;bottom:76px;z-index:8}
+  #dash:not(.hidden)~#dashToggle{bottom:auto;top:150px}
+  #leds{display:flex;justify-content:center;gap:6px;margin:0 auto 2px}
+  #leds i{width:11px;height:11px;border-radius:50%;background:#26272b;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
   #leds i.on.g{background:#20e070;box-shadow:0 0 14px #20e070}
   #leds i.on.y{background:#ffd500;box-shadow:0 0 14px #ffd500}
   #leds i.on.r{background:#ff2020;box-shadow:0 0 16px #ff2020}
   #leds.flash i.on{animation:blink .16s steps(2) infinite}
   @keyframes blink{50%{opacity:.15}}
-  .dashgrid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px}
-  .side{background:#050506;border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:13px 16px;min-height:142px;box-shadow:inset 0 0 28px rgba(0,0,0,.9)}
-  .side h3{margin:0 0 10px;font-size:11px;letter-spacing:.3em;color:#8b9097;font-weight:600}
-  .row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px;color:#c8ccd1}
+  .dashgrid{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .panels{display:none;width:100%;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+  .panels.open{display:grid}
+  .side{background:#050506;border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:8px 10px;box-shadow:inset 0 0 28px rgba(0,0,0,.9)}
+  .side h3{margin:0 0 5px;font-size:9px;letter-spacing:.24em;color:#8b9097;font-weight:600}
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:11px;color:#c8ccd1}
   .row:last-child{border-bottom:0}
-  .row b{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:19px;color:#fff;font-weight:600}
+  .row b{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:14px;color:#fff;font-weight:600}
   .row b small{font-size:11px;color:#8b9097;margin-left:3px}
-  #gaugeWrap{width:252px;height:252px;position:relative;margin:-18px 0 -8px}
+  #gaugeWrap{width:196px;height:196px;position:relative;margin:-6px 0 -4px}
   #gauge{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 24px rgba(0,0,0,.65))}
-  #gear{position:absolute;left:50%;bottom:43px;transform:translateX(-50%);font-family:"SF Mono",ui-monospace,monospace;font-size:31px;font-weight:700;color:#111;line-height:1}
-  #cut{position:absolute;left:50%;top:58px;transform:translateX(-50%);font-size:11px;font-weight:800;letter-spacing:.24em;color:#fff;background:var(--red);padding:3px 8px 3px 11px;border-radius:4px;opacity:0}
+  #gear{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);font-family:"SF Mono",ui-monospace,monospace;font-size:25px;font-weight:700;color:#111;line-height:1}
+  #cut{position:absolute;left:50%;top:44px;transform:translateX(-50%);font-size:11px;font-weight:800;letter-spacing:.24em;color:#fff;background:var(--red);padding:3px 8px 3px 11px;border-radius:4px;opacity:0}
   #cut.on{opacity:1;animation:blink .18s steps(2) infinite}
   /* ---------- throttle ---------- */
-  .throttleRow{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;margin-top:2px;padding-top:11px;border-top:1px solid rgba(255,255,255,.1)}
+  #throttleBar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:7;width:min(920px,calc(100vw - 20px));background:rgba(8,8,10,.86);border:1px solid rgba(255,255,255,.16);border-radius:999px;box-shadow:0 16px 44px rgba(0,0,0,.55);padding:7px 16px;backdrop-filter:blur(14px)}
+  .throttleRow{display:grid;grid-template-columns:auto 1fr auto auto;gap:13px;align-items:center}
   .throttleRow label{font-size:12px;letter-spacing:.28em;color:#d7dade;white-space:nowrap}
   .throttleRow label b{display:block;font-size:10px;letter-spacing:.16em;color:#777d85;margin-top:3px;font-weight:500}
   #throttle{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;cursor:pointer}
@@ -51,7 +57,7 @@
   #throttle::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:34px;margin-top:-10px;border-radius:7px;border:1px solid #555;background:repeating-linear-gradient(90deg,#3a3b40 0 4px,#17181b 4px 8px);box-shadow:0 5px 14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.35)}
   #throttle::-moz-range-track{height:14px;border-radius:999px;background:linear-gradient(90deg,#2c7a3f,#d8b400 62%,#d40000 88%,#5c0000)}
   #throttle::-moz-range-thumb{width:28px;height:32px;border-radius:7px;border:1px solid #555;background:repeating-linear-gradient(90deg,#3a3b40 0 4px,#17181b 4px 8px)}
-  #thrVal{font-family:"SF Mono",ui-monospace,monospace;font-size:24px;min-width:92px;text-align:right}
+  #thrVal{font-family:"SF Mono",ui-monospace,monospace;font-size:20px;min-width:78px;text-align:right}
   #thrVal small{font-size:12px;color:#8b9097}
   .btns{display:flex;gap:8px}
   .smallbtn{padding:9px 13px}
@@ -60,13 +66,14 @@
     header{padding:14px 16px}.brand strong{font-size:24px}.hint{display:none}
     .modes{left:12px;top:112px;flex-direction:row;flex-wrap:wrap}.modes button{padding:8px 10px;font-size:12px}
     .camBtns{right:12px;top:112px}.camBtns .smallbtn{padding:8px 10px;font-size:12px}
-    #dash{bottom:8px;padding:8px 10px 10px;border-radius:20px}
-    .dashgrid{grid-template-columns:1fr auto 1fr;gap:7px}
-    .side{min-height:104px;padding:9px}.side h3{font-size:9px;letter-spacing:.16em}.row{font-size:11px;padding:3px 0}.row b{font-size:14px}
-    #gaugeWrap{width:158px;height:158px;margin:-8px 0 -4px}#gear{font-size:21px;bottom:27px}#cut{top:36px;font-size:8px}
-    #leds{gap:5px}#leds i{width:10px;height:10px}
-    .throttleRow{grid-template-columns:auto 1fr auto;gap:9px}.throttleRow label{font-size:10px;letter-spacing:.14em}.throttleRow label b{display:none}
-    #thrVal{font-size:18px;min-width:68px}.btns{grid-column:1/-1;justify-content:flex-end}
+    #dash{right:10px;bottom:70px;width:min(218px,58vw);max-height:28vh;padding:7px 9px 8px;border-radius:18px}
+    #dashToggle{right:10px;bottom:70px}
+    #gaugeWrap{width:142px;height:142px;margin:-4px 0 -2px}#gear{font-size:18px;bottom:24px}#cut{top:32px;font-size:8px}
+    #leds{gap:4px}#leds i{width:8px;height:8px}
+    .panels{grid-template-columns:1fr}.side{padding:6px 8px}.row b{font-size:12px}
+    #throttleBar{bottom:8px;padding:5px 12px}
+    .throttleRow{grid-template-columns:auto 1fr auto;gap:8px}.throttleRow label{font-size:10px;letter-spacing:.14em}.throttleRow label b{display:none}
+    #thrVal{font-size:16px;min-width:60px}.btns{display:none}
   }
 </style>
 <script type="importmap">
@@ -93,19 +100,21 @@
   <button class="smallbtn" id="resetCamBtn" type="button">還原視角</button>
 </div>
 
-<section id="dash" aria-label="轉速儀表板與油門控制">
+<section id="dash" aria-label="轉速儀表板">
   <div id="leds" aria-hidden="true"></div>
   <div class="dashgrid">
+    <div id="gaugeWrap">
+      <svg id="gauge" viewBox="0 0 300 300" role="img" aria-label="轉速表"></svg>
+      <div id="cut">斷油</div>
+      <div id="gear">N</div>
+    </div>
+    <button class="smallbtn" id="panelBtn" type="button" style="padding:5px 11px;font-size:11px">數據面板</button>
+    <div class="panels" id="panels">
     <div class="side">
       <h3>ENGINE</h3>
       <div class="row"><span>油門開度</span><b id="sideThr">0.0<small>%</small></b></div>
       <div class="row"><span>機油壓力</span><b id="oil">1.7<small>bar</small></b></div>
       <div class="row"><span>水溫</span><b id="water">82<small>°C</small></b></div>
-    </div>
-    <div id="gaugeWrap">
-      <svg id="gauge" viewBox="0 0 300 300" role="img" aria-label="轉速表"></svg>
-      <div id="cut">斷油</div>
-      <div id="gear">N</div>
     </div>
     <div class="side">
       <h3>TELEMETRY</h3>
@@ -113,7 +122,11 @@
       <div class="row"><span>顯示模式</span><b id="modeName" style="font-size:15px">外部運轉</b></div>
       <div class="row"><span>視覺轉速</span><b id="visualRps">0.95<small>圈/秒</small></b></div>
     </div>
+    </div>
   </div>
+</section>
+<button class="smallbtn" id="dashToggle" type="button">隱藏儀表</button>
+<section id="throttleBar" aria-label="油門控制">
   <div class="throttleRow">
     <label>油門踏板<b>LINEAR THROTTLE</b></label>
     <input id="throttle" type="range" min="0" max="100" step="0.1" value="0" aria-label="線性油門，0 到 100 百分比">
@@ -136,7 +149,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.06;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.useLegacyLights = false;
 
@@ -147,13 +160,13 @@ scene.fog = new THREE.Fog(0x17181c, 18, 38);
 /* image-based lighting for PBR reflections */
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
-scene.environmentIntensity = .55;
+scene.environmentIntensity = .5;
 
 const camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
-const CAM_HOME = {theta:.72, phi:1.06, dist:11.5};
+const CAM_HOME = {theta:.72, phi:1.04, dist:10.6};
 let camTheta = CAM_HOME.theta, camPhi = CAM_HOME.phi, camDist = CAM_HOME.dist;
 let autoOrbit = false;
-const camTarget = new THREE.Vector3(.35, .55, 0);
+const camTarget = new THREE.Vector3(0, .42, 0);
 function updateCamera(){
   camera.position.set(
     camTarget.x + camDist*Math.sin(camPhi)*Math.sin(camTheta),
@@ -165,8 +178,8 @@ function resize(){
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-  if(innerWidth < 820){ camDist = Math.max(camDist, 13.5); camTarget.set(0, 1.15, 0); }
-  else camTarget.set(.35, .55, 0);
+  if(innerWidth < 820){ camDist = Math.max(camDist, 13.2); camTarget.set(0, .72, 0); }
+  else camTarget.set(0, .42, 0);
   updateCamera();
 }
 addEventListener('resize', resize);
@@ -218,6 +231,31 @@ const M = {
   liner    : new THREE.MeshStandardMaterial({color:0x6d7278, roughness:.28, metalness:.95, side:THREE.DoubleSide}),
   spring   : new THREE.MeshStandardMaterial({color:0x8a8f96, roughness:.3, metalness:1}),
 };
+/* procedural wrinkle-paint bump for valve covers / plenums */
+function noiseTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=256;
+  const g=c.getContext('2d'); const img=g.createImageData(256,256);
+  for(let i=0;i<img.data.length;i+=4){
+    const x=(i/4)%256, y=(i/4/256)|0;
+    const v=118+Math.sin(x*.55)*22+Math.sin(y*.48+x*.13)*26+(Math.random()-.5)*72;
+    img.data[i]=img.data[i+1]=img.data[i+2]=v; img.data[i+3]=255;
+  }
+  g.putImageData(img,0,0);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(6,2); return t;
+}
+M.redPaint.bumpMap=noiseTexture(); M.redPaint.bumpScale=.55;
+M.castAlu.bumpMap=noiseTexture(); M.castAlu.bumpScale=.3;
+/* belt tread stripes */
+function beltTexture(){
+  const c=document.createElement('canvas'); c.width=128; c.height=32;
+  const g=c.getContext('2d'); g.fillStyle='#141416'; g.fillRect(0,0,128,32);
+  g.fillStyle='#2c2d31';
+  for(let x=0;x<128;x+=16) g.fillRect(x,2,7,28);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=THREE.RepeatWrapping; t.repeat.set(28,1); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+M.rubber.map=beltTexture();
 const shellMats = [];
 function shell(mat){ const m = mat.clone(); m.transparent = true; shellMats.push(m); return m; }
 const shellRed = shell(M.redPaint), shellCast = shell(M.castAlu), shellDark = shell(M.darkMetal);
@@ -265,7 +303,7 @@ const springGeo = springGeometry();
 
 /* ================= engine build ================= */
 const engine = new THREE.Group();
-engine.position.set(.55,.15,0);
+engine.position.set(0,.02,0);
 scene.add(engine);
 
 const cylZPos = [-1.62,-.54,.54,1.62];
@@ -404,6 +442,12 @@ for(let b=0;b<2;b++) for(let i=0;i<4;i++){
     ring.position.copy(bankDir[b]).multiplyScalar(dy);
     ring.quaternion.setFromUnitVectors(V3(0,0,1), bankDir[b]);
   }
+  const skirt = mesh(new THREE.CylinderGeometry(.385,.37,.34,26,1,true), M.piston, pGroup);
+  skirt.position.copy(bankDir[b]).multiplyScalar(-.34);
+  skirt.quaternion.setFromUnitVectors(UP, bankDir[b]);
+  const pinMesh = mesh(new THREE.CylinderGeometry(.09,.09,.56,14), M.steel, pGroup);
+  pinMesh.position.copy(bankDir[b]).multiplyScalar(-.24);
+  pinMesh.rotation.x = Math.PI/2;
   const rod = mesh(new THREE.CylinderGeometry(.085,.11,rodLen,14), M.steel, engine);
   const rodCap = mesh(new THREE.CylinderGeometry(.19,.19,.2,16), M.darkMetal, engine);
   rodCap.rotation.x = Math.PI/2;
@@ -463,6 +507,213 @@ for(let i=0;i<56;i++){
 for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; cylZ(flyG,.09,.3,M.blackMetal,Math.cos(a)*.5,Math.sin(a)*.5,0,12); }
 blurDisc(engine, 0,-.55,-2.76,1.08);
 
+
+/* ================= detail pass: dense procedural hardware ================= */
+const boltXforms = [];
+function collectBolt(x,y,z,quat,scale=1){
+  boltXforms.push({p:V3(x,y,z), q:quat||new THREE.Quaternion(), s:scale});
+}
+const qUp = d => new THREE.Quaternion().setFromUnitVectors(UP, d);
+function clampRing(parent,x,y,z,r,axis='z'){
+  const t=mesh(new THREE.TorusGeometry(r,.028,8,26),M.steel,parent,x,y,z);
+  if(axis==='x') t.rotation.y=Math.PI/2;
+  if(axis==='y') t.rotation.x=Math.PI/2;
+  return t;
+}
+function flange(parent,x,y,z,r,mat=M.darkMetal){
+  cylZ(parent,r,.09,mat,x,y,z,26);
+  for(let i=0;i<6;i++){ const a=i/6*Math.PI*2;
+    collectBolt(x+Math.cos(a)*r*.78,y+Math.sin(a)*r*.78,z+.07,
+      new THREE.Quaternion().setFromUnitVectors(UP,V3(0,0,1)),.8); }
+}
+
+for(const s of [-1,1]){
+  const dir=bankDir[s<0?0:1];
+  const hx=s*Math.sin(bankAngle)*2.62, hy=-.55+Math.cos(bankAngle)*2.62;
+
+  /* --- plenum: end caps, top plate, ribs, badge --- */
+  for(const z of [-2.14,2.14]){
+    const cap=mesh(new THREE.SphereGeometry(.44,24,16),shellRed,intakeG,s*.72,2.02,z);
+    cap.scale.set(1.18,.78,.55);
+  }
+  const plate=box(intakeG,.72,.07,3.9,shellRed,s*.72,2.4,0);
+  for(let i=0;i<11;i++){
+    const rib=mesh(new THREE.TorusGeometry(.47,.03,8,28),shellRed,intakeG,s*.72,2.02,-1.95+i*.39);
+    rib.scale.set(1.18,.78,1);
+  }
+  box(intakeG,.5,.05,1.15,M.blackMetal,s*.72,2.46,0);
+  box(intakeG,.42,.056,.14,M.steel,s*.72,2.462,0);
+  /* throttle body at rear of each plenum */
+  cylZ(intakeG,.3,.34,M.castAlu,s*.72,2.02,2.42,26);
+  cylZ(intakeG,.24,.05,M.darkMetal,s*.72,2.02,2.58,26);
+  clampRing(intakeG,s*.72,2.02,2.3,.32);
+  box(intakeG,.2,.26,.2,M.blackMetal,s*.72,2.42,2.42); // throttle motor
+
+  /* --- fuel rail + injectors, coil harness, vacuum lines --- */
+  tube(engine,[[s*1.32,1.86,-2.0],[s*1.38,1.9,0],[s*1.32,1.86,2.0]],.055,M.steel,20);
+  tube(engine,[[s*1.32,1.86,2.0],[s*1.05,1.6,2.45],[s*.7,1.35,2.6]],.045,M.rubber,14);
+  for(const z of cylZPos){
+    const inj=mesh(new THREE.CylinderGeometry(.05,.065,.3,12),M.blackMetal,engine,s*1.48,1.68,z);
+    inj.rotation.z=s*.6;
+    cylZ(engine,.045,.1,M.copper,s*1.38,1.86,z,10);
+    clampRing(engine,s*1.36,1.88,z,.075);
+    /* plug wire from coil down to cover */
+    tube(engine,[
+      [s*Math.sin(bankAngle)*3.3, -.55+Math.cos(bankAngle)*3.3+.14, z],
+      [s*2.62,1.98,z+.12],[s*2.2,1.72,z+.05]],.032,M.rubber,14);
+  }
+  tube(engine,[[s*.72,2.34,-1.9],[s*1.15,2.28,-.6],[s*1.2,2.2,.9],[s*.8,2.3,2.1]],.035,M.rubber,26);
+  for(const z of [-1.4,0,1.4]) clampRing(engine,s*1.17,2.24,z,.055,'x');
+
+  /* --- valve cover: ribs, oil cap, badge, extra bolts --- */
+  for(let i=0;i<13;i++){
+    const rib=box(engine,.86,.06,.09,shellRed,
+      s*Math.sin(bankAngle)*3.32,-.55+Math.cos(bankAngle)*3.32,-1.95+i*.325);
+    rib.rotation.z=-s*bankAngle;
+  }
+  const capPos=V3(s*Math.sin(bankAngle)*3.38,-.55+Math.cos(bankAngle)*3.38,1.55);
+  const oilCap=mesh(new THREE.CylinderGeometry(.17,.19,.14,20),M.blackMetal,engine,capPos.x,capPos.y,capPos.z);
+  oilCap.quaternion.copy(qUp(dir));
+  const badge=box(engine,.62,.04,.9,M.blackMetal,
+    s*Math.sin(bankAngle)*3.34,-.55+Math.cos(bankAngle)*3.34,-.9);
+  badge.rotation.z=-s*bankAngle;
+  for(let i=0;i<17;i++) for(const o of [-.46,.46])
+    collectBolt(s*Math.sin(bankAngle)*3.34+o*Math.cos(bankAngle),
+      -.55+Math.cos(bankAngle)*3.34-s*o*Math.sin(bankAngle),-2.05+i*.256,qUp(dir),.85);
+
+  /* --- block: lifting eyes, sensors, harness, coolant, accessories --- */
+  const eye=mesh(new THREE.TorusGeometry(.16,.04,10,22),M.darkMetal,engine,s*1.15,1.28,2.05);
+  eye.rotation.y=Math.PI/2;
+  for(const z of [-1.5,.2,1.7]){
+    const sen=mesh(new THREE.CylinderGeometry(.07,.07,.22,12),M.blackMetal,engine,s*1.38,-.35,z);
+    sen.rotation.z=Math.PI/2;
+    cylZ(engine,.035,.08,M.copper,s*1.5,-.35,z,8).rotation.z=Math.PI/2;
+  }
+  tube(engine,[[s*1.42,.25,-2.1],[s*1.5,.34,-.7],[s*1.5,.3,.8],[s*1.4,.22,2.15]],.05,M.rubber,26);
+  for(const z of [-1.6,-.2,1.2]) box(engine,.1,.16,.14,M.darkMetal,s*1.46,.32,z);
+  tube(engine,[[s*1.05,.95,2.3],[s*1.35,.75,2.62],[s*1.15,.3,2.78]],.13,M.rubber,16); // coolant hose
+  clampRing(engine,s*1.28,.8,2.55,.145);
+  /* structural webbing on block flank */
+  for(let i=0;i<6;i++){
+    const web=box(engine,.07,1.05,.3,shellCast,s*1.32,-.28,-1.85+i*.74);
+    web.rotation.x=.5;
+    const web2=box(engine,.07,1.05,.3,shellCast,s*1.32,-.28,-1.85+i*.74);
+    web2.rotation.x=-.5;
+  }
+
+  /* --- exhaust: flanges, heat shields, equal-length look --- */
+  for(const z of cylZPos){
+    const fl=cylZ(engine,.21,.08,M.darkMetal,s*1.92,.98,z,20);
+    fl.rotation.z=s*.7;
+    for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+.4;
+      collectBolt(s*1.98,.98+Math.sin(a)*.15,z+Math.cos(a)*.15,
+        qUp(V3(s,0,0)),.75); }
+  }
+  const shield=mesh(new THREE.CylinderGeometry(.62,.62,3.4,24,1,true,0,Math.PI*.85),
+    new THREE.MeshStandardMaterial({color:0x8f9299,roughness:.5,metalness:.85,side:THREE.DoubleSide}),
+    engine,s*2.42,.28,0);
+  shield.rotation.x=Math.PI/2; shield.rotation.z=s>0?-.5:Math.PI+.5;
+  for(let i=0;i<9;i++)
+    collectBolt(s*2.78,.62,-1.55+i*.39,qUp(V3(s,.4,0).normalize()),.7);
+
+  /* --- cam bearing caps + bucket tappets + valve heads (internal) --- */
+  for(const o of [-.3,.3]){
+    const cx=hx+o*Math.cos(bankAngle), cy=hy+.28-s*o*Math.sin(bankAngle);
+    for(const z of [-2.05,-1.08,0,1.08,2.05]){
+      const capB=box(engine,.34,.16,.3,M.castAlu,cx,cy+.14,z);
+      capB.rotation.z=-s*bankAngle;
+      collectBolt(cx-.12,cy+.24,z,qUp(dir),.7);
+      collectBolt(cx+.12,cy+.24,z,qUp(dir),.7);
+    }
+    for(const z of cylZPos) for(const dz of [-.16,.16]){
+      const vx=hx+o*Math.cos(bankAngle), vy=hy+.05-s*o*Math.sin(bankAngle);
+      const bucket=mesh(new THREE.CylinderGeometry(.105,.105,.14,16),M.steel,engine,vx,vy+.3,z+dz);
+      bucket.quaternion.copy(qUp(dir));
+      const vhead=mesh(new THREE.CylinderGeometry(.13,.09,.07,16),M.steel,engine,
+        vx-dir.x*.3,vy-dir.y*.3,z+dz);
+      vhead.quaternion.copy(qUp(dir));
+    }
+  }
+}
+
+/* --- front accessories: alternator, A/C compressor, water pump --- */
+function accessory(x,y,z,r,len,mat){
+  const g=new THREE.Group(); g.position.set(x,y,z); engine.add(g);
+  cylZ(g,r,len,mat,0,0,0,26);
+  for(let i=0;i<12;i++){ const a=i/12*Math.PI*2;
+    const fin=box(g,.05,len*.92,.07,M.darkMetal,Math.cos(a)*(r+.02),Math.sin(a)*(r+.02),0);
+    fin.rotation.z=a; }
+  cylZ(g,r*.55,.1,M.blackMetal,0,0,len/2+.05,20);
+  return g;
+}
+accessory(-1.15,.55,2.18,.4,.62,M.castAlu);      // alternator
+accessory( 1.15,.55,2.18,.4,.66,M.darkMetal);    // A/C compressor
+accessory( 0,1.25,2.2,.32,.5,M.castAlu);         // water pump
+tube(engine,[[0,1.25,2.0],[-.5,1.05,1.7],[-.9,.8,1.55]],.11,M.castAlu,14);
+tube(engine,[[0,1.25,2.0],[.5,1.05,1.7],[.9,.8,1.55]],.11,M.castAlu,14);
+/* pulley grooves */
+for(const p of pulleys){
+  for(const dz of [-.045,.045]){
+    const groove=mesh(new THREE.TorusGeometry(.5,.02,8,40),M.darkMetal,p,0,0,dz);
+    groove.scale.setScalar(p.children[0].geometry.parameters.radiusTop/.5);
+  }
+}
+/* timing chain + sprockets (visible in internal mode) */
+const chainG=new THREE.Group(); chainG.position.set(0,0,2.4); engine.add(chainG);
+const sprockets=[];
+for(const [x,y,r] of [[0,-.55,.34],[-1.55,1.62,.3],[1.55,1.62,.3],[-.95,2.02,.26],[.95,2.02,.26]]){
+  const sp=new THREE.Group(); sp.position.set(x,y,0); chainG.add(sp);
+  cylZ(sp,r,.07,M.darkMetal,0,0,0,30);
+  const teeth=Math.round(r*56);
+  for(let i=0;i<teeth;i++){ const a=i/teeth*Math.PI*2;
+    const t=box(sp,.055,.08,.06,M.steel,Math.cos(a)*(r+.03),Math.sin(a)*(r+.03),0);
+    t.rotation.z=a; }
+  sprockets.push(sp);
+}
+{
+  const linkGeo=new THREE.BoxGeometry(.09,.05,.045);
+  const pts=[[.34,-.55],[1.55,1.32],[.95,2.28],[-.95,2.28],[-1.55,1.32],[-.34,-.55],[0,-.92]];
+  const curve=new THREE.CatmullRomCurve3(pts.map(p=>V3(p[0],p[1],0)),true);
+  const links=new THREE.InstancedMesh(linkGeo,M.steel,150);
+  const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), sc=V3(1,1,1);
+  for(let i=0;i<150;i++){
+    const u=i/150, pos=curve.getPoint(u), tan=curve.getTangent(u);
+    q.setFromUnitVectors(V3(1,0,0),tan);
+    m4.compose(pos,q,sc); links.setMatrixAt(i,m4);
+  }
+  links.castShadow=true; chainG.add(links);
+}
+
+/* --- rear: clutch pressure plate + seal housing --- */
+cylZ(engine,.42,.18,M.castAlu,0,-.55,-2.42,30);
+const clutchG=new THREE.Group(); clutchG.position.set(0,-.55,-2.82); engine.add(clutchG);
+cylZ(clutchG,.82,.12,M.darkMetal,0,0,0,44);
+for(let i=0;i<18;i++){ const a=i/18*Math.PI*2;
+  const finger=box(clutchG,.09,.42,.05,M.steel,Math.cos(a)*.42,Math.sin(a)*.42,.08);
+  finger.rotation.z=a+Math.PI/2; }
+for(let i=0;i<9;i++){ const a=i/9*Math.PI*2;
+  collectBolt(Math.cos(a)*.72,-.55+Math.sin(a)*.72,-2.9,
+    qUp(V3(0,0,-1)),.9); }
+
+/* --- side accessories: oil filter, starter motor --- */
+const oilFilter=mesh(new THREE.CylinderGeometry(.24,.24,.52,22),M.blackMetal,engine,1.42,-1.05,1.55);
+oilFilter.rotation.z=.35;
+clampRing(engine,1.36,-.82,1.55,.25,'y');
+const starter=new THREE.Group(); starter.position.set(-1.5,-1.0,-1.7); engine.add(starter);
+cylZ(starter,.26,.95,M.darkMetal,0,0,0,22);
+cylZ(starter,.15,.7,M.castAlu,.3,.18,0,16);
+box(starter,.3,.3,.24,M.blackMetal,0,0,.58);
+
+/* --- instanced bolts (one draw call for hundreds of fasteners) --- */
+{
+  const inst=new THREE.InstancedMesh(GEO.bolt6,M.steel,boltXforms.length);
+  const m4=new THREE.Matrix4();
+  boltXforms.forEach((b,i)=>{
+    m4.compose(b.p,b.q,V3(b.s,b.s,b.s)); inst.setMatrixAt(i,m4);
+  });
+  inst.castShadow=true; inst.receiveShadow=true; engine.add(inst);
+}
+
 /* ================= state & physics ================= */
 const IDLE=850, MAXRPM=9200, REDLINE=9000, CUT=9050, CUT_LOW=8850;
 let throttle=0, rpm=IDLE, theta=0, paused=false, cutting=false;
@@ -485,6 +736,12 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){setThrottle(throttle-step);e.preventDefault();}
 });
 
+$('dashToggle').addEventListener('click',e=>{
+  const d=$('dash'); d.classList.toggle('hidden');
+  e.target.textContent=d.classList.contains('hidden')?'顯示儀表':'隱藏儀表';
+});
+$('panelBtn').addEventListener('click',()=>$('panels').classList.toggle('open'));
+
 /* modes: external / internal (X-ray shell) */
 const modeNames={external:'外部運轉',internal:'內部運轉'};
 function setMode(m){
@@ -502,7 +759,7 @@ $('orbitBtn').addEventListener('click',e=>{
 });
 $('resetCamBtn').addEventListener('click',()=>{
   camTheta=CAM_HOME.theta; camPhi=CAM_HOME.phi;
-  camDist=innerWidth<820?13.5:CAM_HOME.dist; updateCamera();
+  camDist=innerWidth<820?13.2:CAM_HOME.dist; updateCamera();
 });
 
 /* ================= gauge (458-style yellow dial) ================= */
@@ -600,6 +857,8 @@ function animate(){
   flyG.rotation.z=-theta;
   pulleys.forEach((p,i)=>{ p.rotation.z=-theta*(i===0?1:1.45); });
   camGroups.forEach(c=>{ c.rotation.z=-theta/2; });
+  sprockets.forEach((sp,i)=>{ sp.rotation.z=-theta*(i===0?1:.5); });
+  clutchG.rotation.z=-theta;
   for(const v of valveSprings)
     v.spr.scale.y = 1 - .16*Math.max(0,Math.sin(theta/2+v.phase));
 
@@ -622,7 +881,7 @@ function animate(){
   const blurAmt=THREE.MathUtils.clamp((displayRpm-2600)/6600,0,1);
   blurDiscs.forEach(d=>{ d.material.opacity=blurAmt*.34; });
   const vib=(displayRpm/MAXRPM)**2*(.004+throttle/100*.012);
-  engine.position.y=.15+Math.sin(t*83)*vib+Math.sin(t*131)*vib*.6;
+  engine.position.y=.02+Math.sin(t*83)*vib+Math.sin(t*131)*vib*.6;
   engine.rotation.z=Math.sin(t*67)*vib*.35;
 
   if(autoOrbit && pointers.size===0){ camTheta+=dt*.25; updateCamera(); }
