@@ -69,33 +69,56 @@
   #speedBig small{color:var(--muted);font-size:12px;letter-spacing:.14em;margin-left:6px}
   #speedBig .sub{display:block;color:var(--muted);font-size:11px;letter-spacing:.16em;margin-top:4px}
   #vol{width:92px;accent-color:var(--red)}
+  #loading,#errBox{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:#141518;color:#ddd;text-align:center;padding:24px}
+  #loading .spin{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--red);animation:rot 0.9s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  #errBox{display:none}
+  #errBox button{appearance:none;border:1px solid var(--line);background:#fff;color:#111;padding:10px 22px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+  #errBox small{color:var(--muted);max-width:520px;line-height:1.7}
   @media(max-width:820px){
     .vignette{background:radial-gradient(ellipse at 50% 38%,transparent 52%,rgba(0,0,0,.42) 100%)}
     header{padding:14px 16px}.brand strong{font-size:24px}.hint{display:none}
     .modes{left:12px;top:112px;flex-direction:row;flex-wrap:wrap;max-width:54vw}.modes button{padding:8px 10px;font-size:12px;white-space:nowrap}
     .camBtns{right:12px;top:112px;gap:6px}.camBtns .smallbtn{padding:8px 10px;font-size:12px}
-    #dash{right:10px;bottom:70px;width:min(218px,58vw);max-height:28vh;padding:7px 9px 8px;border-radius:18px}
-    #gaugeWrap{width:142px;height:142px;margin:-4px 0 -2px}#gear{font-size:18px;bottom:24px}#cut{top:32px;font-size:8px}
+    #dash{right:8px;bottom:70px;width:min(178px,44vw);max-height:30vh;padding:7px 8px 8px;border-radius:18px}
+    #gaugeWrap{width:122px;height:122px;margin:-4px 0 -2px}#gear{font-size:16px;bottom:20px}#cut{top:28px;font-size:8px}
     #leds{gap:4px}#leds i{width:8px;height:8px}
     .panels{grid-template-columns:1fr}.side{padding:6px 8px}.row b{font-size:12px}
     #throttleBar{bottom:8px;padding:5px 12px}
     .throttleRow{grid-template-columns:auto 1fr auto;gap:8px}.throttleRow label{font-size:10px;letter-spacing:.14em}.throttleRow label b{display:none}
     #thrVal{font-size:16px;min-width:60px}.btns{display:none}
-    #drivePanel{left:10px;bottom:70px;gap:6px}
-    #drivePanel .smallbtn{padding:7px 9px;font-size:11px}
-    #speedBig{padding:5px 12px 6px}#speedBig b{font-size:30px}
+    #drivePanel{left:8px;bottom:70px;gap:6px;max-width:calc(56vw - 22px)}
+    #drivePanel .rowBtns{max-width:100%}
+    #drivePanel .smallbtn{padding:7px 8px;font-size:11px;white-space:nowrap}
+    #speedBig{padding:5px 10px 6px;max-width:100%}#speedBig b{font-size:26px}
+    #speedBig .sub{font-size:9px;letter-spacing:.06em}
     #vol{display:none}
   }
 </style>
-<script type="importmap">
-{"imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-}}
-</script>
+
 </head>
 <body>
 <canvas id="scene"></canvas>
+<div id="loading"><div class="spin"></div><div>引擎載入中…</div><small style="color:var(--muted)">首次載入需下載 3D 引擎（約 1.2 MB）</small></div>
+<div id="errBox"><div style="font-size:19px;font-weight:700">3D 引擎載入失敗</div>
+<small id="errMsg">可能是網路無法連到 CDN，或裝置 WebGL 不可用。請檢查網路後重試。</small>
+<button type="button" onclick="location.reload()">重新載入</button></div>
+<script>
+window.__showErr=function(msg){
+  var l=document.getElementById('loading'); if(l)l.style.display='none';
+  var e=document.getElementById('errBox'); if(e)e.style.display='flex';
+  if(msg){var m=document.getElementById('errMsg'); if(m)m.textContent=msg;}
+};
+window.addEventListener('error',function(ev){
+  if(!window.__firstFrame) window.__showErr('載入時發生錯誤：'+(ev.message||'未知錯誤')+'。請檢查網路後重新載入。');
+});
+window.addEventListener('unhandledrejection',function(ev){
+  if(!window.__firstFrame) window.__showErr('3D 引擎下載失敗（CDN 無法連線）。請檢查網路後重新載入。');
+});
+setTimeout(function(){
+  if(!window.__firstFrame) window.__showErr('載入逾時：3D 引擎下載太久或 WebGL 無法啟動。請檢查網路後重新載入。');
+},25000);
+</script>
 <div class="vignette"></div>
 <header>
   <div class="brand">FERRARI<strong>458 Italia</strong><span>90° V8 · 4,499 cm³ · 線性油門互動展示</span><i></i></div>
@@ -169,8 +192,19 @@
 </section>
 
 <script type="module">
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+/* Load Three.js with CDN fallback + timeout so a single CDN outage
+   can never leave a silent black screen. */
+async function importWithTimeout(url, ms){
+  return Promise.race([import(url),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout '+url)),ms))]);
+}
+let THREE=null;
+for(const base of ['https://cdn.jsdelivr.net/npm/three@0.160.0',
+                   'https://unpkg.com/three@0.160.0']){
+  try{ THREE=await importWithTimeout(base+'/build/three.module.js',9000); break; }
+  catch(e){ console.warn('CDN failed:',base,e); }
+}
+if(!THREE){ window.__showErr('無法從任何 CDN 下載 3D 引擎，請檢查網路後重新載入。'); throw new Error('three.js CDN unavailable'); }
 
 /* ================= renderer / scene ================= */
 const canvas = document.getElementById('scene');
@@ -187,9 +221,25 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x17181c);
 scene.fog = new THREE.Fog(0x17181c, 26, 55);
 
-/* image-based lighting for PBR reflections */
+/* image-based lighting for PBR reflections: small built-in studio
+   environment scene (no extra addon download to fail) */
+function studioEnvScene(){
+  const env=new THREE.Scene();
+  env.background=new THREE.Color(0x2a2c30);
+  const panel=(w,h,x,y,z,color,intensity)=>{
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(color).multiplyScalar(intensity),side:THREE.DoubleSide}));
+    m.position.set(x,y,z); m.lookAt(0,0,0); env.add(m);
+  };
+  panel(10,5,0,8,0,0xffffff,5);        // overhead softbox
+  panel(8,3,-8,3,4,0xbfd2ff,2.2);      // cool side
+  panel(8,3,8,2,-4,0xffd9c4,2.6);      // warm rim
+  panel(12,4,0,2,9,0xffffff,1.4);      // front fill
+  panel(12,6,0,-6,0,0x554433,.7);      // floor bounce
+  return env;
+}
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+scene.environment = pmrem.fromScene(studioEnvScene(), .04).texture;
 scene.environmentIntensity = .5;
 
 const camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
@@ -198,18 +248,44 @@ const camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
 function homeView(){
   const aspect = innerWidth/innerHeight;
   if(aspect >= 1.15) return {theta:.72, phi:1.04, dist:10.6, fov:42, ty:.42, exp:1.06, env:.5};
-  if(aspect >= .8)   return {theta:.60, phi:1.06, dist:13.4, fov:45, ty:.05, exp:1.12, env:.6};
-  const fov = 47, tanHalf = Math.tan(fov*Math.PI/360);
-  const widthFit = 2.9/(tanHalf*aspect);        // fit engine width
-  const dist = Math.min(18.5, Math.max(15.4, widthFit)); // + height fit
-  return {theta:.50, phi:1.07, dist, fov, ty:-.2, exp:1.17, env:.68};
+  if(aspect >= .8)   return {theta:.58, phi:1.05, dist:13.4, fov:45, ty:.05, exp:1.12, env:.6};
+  /* portrait: dist is solved by fitDist() against the real engine
+     bounding box (the old fixed 15.4 cropped it badly: NDC x -1.9..1.5) */
+  return {theta:.44, phi:1.03, dist:19, fov:47, ty:-.15, exp:1.17, env:.68};
+}
+let engineBBox=null, fitPoints=null;
+function fitDist(h){
+  if(!engineBBox||innerWidth/innerHeight>=1.15) return h.dist;
+  const aspect=innerWidth/innerHeight;
+  const cam=new THREE.PerspectiveCamera(h.fov,aspect,.1,120);
+  const target=new THREE.Vector3(0,h.ty,0);
+  const corners=fitPoints&&fitPoints.length?fitPoints:[];
+  if(!corners.length)
+   for(const x of [engineBBox.min.x,engineBBox.max.x])
+    for(const y of [engineBBox.min.y,engineBBox.max.y])
+     for(const z of [engineBBox.min.z,engineBBox.max.z])
+       corners.push(new THREE.Vector3(x,y,z));
+  const fits=dist=>{
+    cam.position.set(target.x+dist*Math.sin(h.phi)*Math.sin(h.theta),
+                     target.y+dist*Math.cos(h.phi),
+                     target.z+dist*Math.sin(h.phi)*Math.cos(h.theta));
+    cam.lookAt(target); cam.updateMatrixWorld();
+    return corners.every(c=>{
+      const v=c.clone().project(cam);
+      return Math.abs(v.x)<=.98 && v.y>=-.58 && v.y<=.92;
+    });
+  };
+  let lo=6, hi=36;
+  if(fits(lo)) return lo;
+  for(let i=0;i<26;i++){ const mid=(lo+hi)/2; if(fits(mid)) hi=mid; else lo=mid; }
+  return hi;
 }
 let camTheta=.72, camPhi=1.04, camDist=10.6, camTouched=false;
 let autoOrbit = false;
 const camTarget = new THREE.Vector3(0, .42, 0);
 function applyHome(){
   const h = homeView();
-  camTheta=h.theta; camPhi=h.phi; camDist=h.dist;
+  camTheta=h.theta; camPhi=h.phi; camDist=fitDist(h);
   camTarget.set(0, h.ty, 0);
   camera.fov=h.fov; camera.updateProjectionMatrix();
   renderer.toneMappingExposure=h.exp;
@@ -232,7 +308,7 @@ function resize(){
   scene.environmentIntensity = h.env;
   camera.updateProjectionMatrix();
   if(!camTouched){ /* keep engine framed until the user moves the camera */
-    camTheta=h.theta; camPhi=h.phi; camDist=h.dist;
+    camTheta=h.theta; camPhi=h.phi; camDist=fitDist(h);
     camTarget.set(0, h.ty, 0);
   }
   updateCamera();
@@ -920,6 +996,116 @@ for(const p of pistons){
   inst.castShadow=true; inst.receiveShadow=true; engine.add(inst);
 }
 
+/* ================= merge static geometry =================
+   The detail passes created ~1,400 individual meshes. That many draw
+   calls (x2 with the shadow pass) can stall/time-out mobile GPUs and
+   lose the WebGL context (black canvas). Merge every non-animated
+   mesh by material into one geometry per material. */
+function mergeStaticGeometry(){
+  const animated=new Set();
+  const mark=root=>root.traverse(o=>animated.add(o));
+  [crankG,flyG,clutchG,chainG].forEach(mark);
+  camGroups.forEach(mark); pulleys.forEach(mark); sprockets.forEach(mark);
+  spinners.forEach(sp=>mark(sp.g));
+  blurDiscs.forEach(d=>animated.add(d));
+  valveSprings.forEach(v=>animated.add(v.spr));
+  pistons.forEach(p=>{ mark(p.pGroup); animated.add(p.rod); animated.add(p.rodCap); mark(p.rodBolts); });
+  engine.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(engine.matrixWorld).invert();
+  const byMat=new Map(), victims=[];
+  engine.traverse(o=>{
+    if(!o.isMesh||o.isInstancedMesh||animated.has(o)) return;
+    if(o.material===M.badge) return;               // keep badge separate
+    victims.push(o);
+    if(!byMat.has(o.material)) byMat.set(o.material,[]);
+    byMat.get(o.material).push(o);
+  });
+  let merged=0;
+  for(const [mat,list] of byMat){
+    const pos=[],nor=[],uv=[];
+    for(const o of list){
+      let geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+      geo=geo.clone();
+      geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+      const pa=geo.attributes.position, na=geo.attributes.normal, ua=geo.attributes.uv;
+      for(let i=0;i<pa.count;i++){
+        pos.push(pa.getX(i),pa.getY(i),pa.getZ(i));
+        nor.push(na?na.getX(i):0,na?na.getY(i):1,na?na.getZ(i):0);
+        uv.push(ua?ua.getX(i):0,ua?ua.getY(i):0);
+      }
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    const m=new THREE.Mesh(geo,mat);
+    m.castShadow=true; m.receiveShadow=true;
+    engine.add(m); merged++;
+  }
+  victims.forEach(o=>o.parent&&o.parent.remove(o));
+  console.info('static merge:',victims.length,'meshes ->',merged,'draw calls');
+}
+mergeStaticGeometry();
+/* also merge inside animated roots (cam lobes, flywheel/sprocket teeth,
+   piston parts, pulley faces, clutch fingers) by material, in root space */
+function mergeWithin(root){
+  const byMat=new Map(), victims=[];
+  root.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();
+  root.traverse(o=>{
+    if(o===root||!o.isMesh||o.isInstancedMesh) return;
+    if(o.material===M.badge||blurDiscs.includes(o)) return;
+    if(valveSprings.some(v=>v.spr===o)) return;
+    victims.push(o);
+    if(!byMat.has(o.material)) byMat.set(o.material,[]);
+    byMat.get(o.material).push(o);
+  });
+  if(victims.length<2) return;
+  for(const [mat,list] of byMat){
+    const pos=[],nor=[],uv=[];
+    for(const o of list){
+      let geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+      geo=geo.clone();
+      geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+      const pa=geo.attributes.position,na=geo.attributes.normal,ua=geo.attributes.uv;
+      for(let i=0;i<pa.count;i++){
+        pos.push(pa.getX(i),pa.getY(i),pa.getZ(i));
+        nor.push(na?na.getX(i):0,na?na.getY(i):1,na?na.getZ(i):0);
+        uv.push(ua?ua.getX(i):0,ua?ua.getY(i):0);
+      }
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    const m=new THREE.Mesh(geo,mat);
+    m.castShadow=true; m.receiveShadow=true; root.add(m);
+  }
+  victims.forEach(o=>o.parent&&o.parent.remove(o));
+}
+[crankG,flyG,clutchG].forEach(mergeWithin);
+camGroups.forEach(mergeWithin); pulleys.forEach(mergeWithin);
+sprockets.forEach(mergeWithin); spinners.forEach(sp=>mergeWithin(sp.g));
+pistons.forEach(p=>{ mergeWithin(p.pGroup); mergeWithin(p.rodBolts); });
+engineBBox=new THREE.Box3().setFromObject(engine);
+/* sampled surface points for tight portrait framing */
+fitPoints=[];
+engine.updateMatrixWorld(true);
+{
+  const inv=new THREE.Matrix4().copy(engine.matrixWorld).invert();
+  const v=new THREE.Vector3();
+  engine.traverse(o=>{
+    if(!o.isMesh) return;
+    const pa=o.geometry.attributes.position;
+    const step=Math.max(1,Math.ceil(pa.count/220));
+    const m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+    for(let i=0;i<pa.count;i+=step){
+      v.set(pa.getX(i),pa.getY(i),pa.getZ(i)).applyMatrix4(m);
+      fitPoints.push(v.clone());
+    }
+  });
+}
+
 /* ================= state & physics ================= */
 const IDLE=850, MAXRPM=9200, REDLINE=9000, CUT=9050, CUT_LOW=8850;
 let throttle=0, rpm=IDLE, theta=0, paused=false, cutting=false;
@@ -1122,7 +1308,7 @@ canvas.addEventListener('pointermove',e=>{
   }else if(pointers.size===2){
     const [p,q]=[...pointers.values()];
     const d=Math.hypot(p.x-q.x,p.y-q.y);
-    if(lastPinch) camDist=THREE.MathUtils.clamp(camDist*lastPinch/d,6.5,22);
+    if(lastPinch) camDist=THREE.MathUtils.clamp(camDist*lastPinch/d,6.5,34);
     lastPinch=d;
   }
   updateCamera();
@@ -1133,7 +1319,7 @@ canvas.addEventListener('pointercancel',endPointer);
 canvas.addEventListener('wheel',e=>{
   e.preventDefault();
   camTouched=true;
-  camDist=THREE.MathUtils.clamp(camDist*(1+Math.sign(e.deltaY)*.07),6.5,22);
+  camDist=THREE.MathUtils.clamp(camDist*(1+Math.sign(e.deltaY)*.07),6.5,34);
   updateCamera();
 },{passive:false});
 
@@ -1252,7 +1438,16 @@ function animate(){
     frameAcc=0; frameN=0;
   }
   renderer.render(scene,camera);
+  if(!window.__firstFrame){
+    window.__firstFrame=true;
+    const l=document.getElementById('loading'); if(l)l.style.display='none';
+  }
 }
+canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();
+  window.__showErr('WebGL 圖形內容遺失（裝置 GPU 資源不足）。請重新載入頁面。');
+});
+canvas.addEventListener('webglcontextrestored',()=>location.reload());
 resize(); setThrottle(0); setMode('external'); animate();
 </script>
 </body>
