@@ -8,7 +8,7 @@
   :root{--red:#d40000;--yellow:#ffd500;--panel:rgba(10,10,12,.82);--line:rgba(255,255,255,.16);--text:#f5f5f2;--muted:#a9adb3}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#141518;color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
-  #scene{position:fixed;inset:0;touch-action:none;cursor:grab}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
   #scene:active{cursor:grabbing}
   .vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 54% 36%,transparent 40%,rgba(0,0,0,.62) 100%)}
   header{position:fixed;top:0;left:0;right:0;padding:20px 26px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
@@ -93,6 +93,7 @@
     #speedBig{padding:5px 10px 6px;max-width:100%}#speedBig b{font-size:26px}
     #speedBig .sub{font-size:9px;letter-spacing:.06em}
     #vol{display:none}
+    .modes button,.smallbtn,#dash,#throttleBar,#speedBig{backdrop-filter:none;-webkit-backdrop-filter:none}
   }
 </style>
 
@@ -208,8 +209,17 @@ if(!THREE){ window.__showErr('無法從任何 CDN 下載 3D 引擎，請檢查�
 
 /* ================= renderer / scene ================= */
 const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+/* iOS Safari (incl. beta builds) can present a black WebGL canvas with
+   MSAA + high-performance power preference + large drawing buffers.
+   Use a conservative context there: no MSAA, capped DPR, preserved
+   drawing buffer so compositing never drops the frame. */
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+               (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const DPR_CAP = IS_IOS ? 1.5 : 2;
+const renderer = new THREE.WebGLRenderer({canvas, antialias:!IS_IOS, alpha:false,
+  stencil:false, preserveDrawingBuffer:true, failIfMajorPerformanceCaveat:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio, DPR_CAP));
+renderer.setClearColor(0x17181c, 1);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -219,7 +229,7 @@ renderer.useLegacyLights = false;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x17181c);
-scene.fog = new THREE.Fog(0x17181c, 26, 55);
+scene.fog = new THREE.Fog(0x17181c, 40, 90); /* camera sits ~19-22 away in portrait: fog must start well beyond the engine */
 
 /* image-based lighting for PBR reflections: small built-in studio
    environment scene (no extra addon download to fail) */
@@ -240,7 +250,6 @@ function studioEnvScene(){
 }
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(studioEnvScene(), .04).texture;
-scene.environmentIntensity = .5;
 
 const camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
 /* aspect-aware home framing: portrait pulls back, widens FOV, shifts
@@ -255,16 +264,11 @@ function homeView(){
 }
 let engineBBox=null, fitPoints=null;
 function fitDist(h){
-  if(!engineBBox||innerWidth/innerHeight>=1.15) return h.dist;
+  if(!engineBBox) return h.dist;
   const aspect=innerWidth/innerHeight;
   const cam=new THREE.PerspectiveCamera(h.fov,aspect,.1,120);
   const target=new THREE.Vector3(0,h.ty,0);
   const corners=fitPoints&&fitPoints.length?fitPoints:[];
-  if(!corners.length)
-   for(const x of [engineBBox.min.x,engineBBox.max.x])
-    for(const y of [engineBBox.min.y,engineBBox.max.y])
-     for(const z of [engineBBox.min.z,engineBBox.max.z])
-       corners.push(new THREE.Vector3(x,y,z));
   const fits=dist=>{
     cam.position.set(target.x+dist*Math.sin(h.phi)*Math.sin(h.theta),
                      target.y+dist*Math.cos(h.phi),
@@ -272,7 +276,7 @@ function fitDist(h){
     cam.lookAt(target); cam.updateMatrixWorld();
     return corners.every(c=>{
       const v=c.clone().project(cam);
-      return Math.abs(v.x)<=.98 && v.y>=-.58 && v.y<=.92;
+      return Math.abs(v.x)<=.96 && v.y>=-.58 && v.y<=.92;
     });
   };
   let lo=6, hi=36;
@@ -289,7 +293,6 @@ function applyHome(){
   camTarget.set(0, h.ty, 0);
   camera.fov=h.fov; camera.updateProjectionMatrix();
   renderer.toneMappingExposure=h.exp;
-  scene.environmentIntensity=h.env;
   updateCamera();
 }
 function updateCamera(){
@@ -299,13 +302,15 @@ function updateCamera(){
     camTarget.z + camDist*Math.sin(camPhi)*Math.cos(camTheta));
   camera.lookAt(camTarget);
 }
+let lastRW=0,lastRH=0;
 function resize(){
+  if(Math.abs(innerWidth-lastRW)<2 && Math.abs(innerHeight-lastRH)<2 && lastRW) return;
+  lastRW=innerWidth; lastRH=innerHeight;
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth/innerHeight;
   const h = homeView();
   camera.fov = h.fov;
   renderer.toneMappingExposure = h.exp;
-  scene.environmentIntensity = h.env;
   camera.updateProjectionMatrix();
   if(!camTouched){ /* keep engine framed until the user moves the camera */
     camTheta=h.theta; camPhi=h.phi; camDist=fitDist(h);
@@ -319,7 +324,8 @@ addEventListener('resize', resize);
 scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a1512, .5));
 const key = new THREE.DirectionalLight(0xffffff, 3.4);
 key.position.set(6, 9, 6); key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
+const SHADOW_RES = (IS_IOS||Math.min(innerWidth,innerHeight)<820) ? 1024 : 2048;
+key.shadow.mapSize.set(SHADOW_RES, SHADOW_RES);
 key.shadow.camera.left=-7; key.shadow.camera.right=7; key.shadow.camera.top=7; key.shadow.camera.bottom=-7;
 key.shadow.camera.near=2; key.shadow.camera.far=26;
 key.shadow.bias = -0.0004; key.shadow.normalBias = .02; key.shadow.radius = 6;
@@ -338,13 +344,13 @@ function floorTexture(){
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; return tex;
 }
 const floor = new THREE.Mesh(
-  new THREE.CircleGeometry(16, 64),
+  new THREE.CircleGeometry(26, 64),
   new THREE.MeshStandardMaterial({map:floorTexture(), roughness:.38, metalness:.55, envMapIntensity:.7}));
 floor.rotation.x = -Math.PI/2; floor.position.y = -2.05; floor.receiveShadow = true;
 scene.add(floor);
 const backdrop = new THREE.Mesh(
-  new THREE.CylinderGeometry(18,18,20,48,1,true,Math.PI*.6,Math.PI*1.0),
-  new THREE.MeshStandardMaterial({color:0x1e1f24, roughness:1, side:THREE.BackSide}));
+  new THREE.CylinderGeometry(34,34,30,48,1,true,Math.PI*.6,Math.PI*1.0) /* well behind the portrait camera (~19-22) */,
+  new THREE.MeshBasicMaterial({color:0x17181c, side:THREE.BackSide, fog:false}));
 backdrop.position.y = 4; scene.add(backdrop);
 
 /* ================= materials ================= */
@@ -378,8 +384,8 @@ function noiseTexture(){
   const t=new THREE.CanvasTexture(c);
   t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(6,2); return t;
 }
-M.redPaint.bumpMap=noiseTexture(); M.redPaint.bumpScale=.55;
-M.castAlu.bumpMap=noiseTexture(); M.castAlu.bumpScale=.3;
+M.redPaint.bumpMap=noiseTexture(); M.redPaint.bumpScale=.08;
+M.castAlu.bumpMap=noiseTexture(); M.castAlu.bumpScale=.04;
 /* belt tread stripes */
 function beltTexture(){
   const c=document.createElement('canvas'); c.width=128; c.height=32;
@@ -1097,7 +1103,7 @@ engine.updateMatrixWorld(true);
   engine.traverse(o=>{
     if(!o.isMesh) return;
     const pa=o.geometry.attributes.position;
-    const step=Math.max(1,Math.ceil(pa.count/220));
+    const step=Math.max(1,Math.ceil(pa.count/1600)); /* dense enough to catch exhaust/catalyst tips */
     const m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
     for(let i=0;i<pa.count;i+=step){
       v.set(pa.getX(i),pa.getY(i),pa.getZ(i)).applyMatrix4(m);
@@ -1325,7 +1331,7 @@ canvas.addEventListener('wheel',e=>{
 
 /* ================= animation ================= */
 const clock=new THREE.Clock();
-let frameAcc=0, frameN=0, curDPR=Math.min(devicePixelRatio,2);
+let frameAcc=0, frameN=0, curDPR=Math.min(devicePixelRatio,DPR_CAP);
 const tmpA=new THREE.Vector3(), tmpB=new THREE.Vector3();
 function animate(){
   requestAnimationFrame(animate);
